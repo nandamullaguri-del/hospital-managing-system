@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System - MedCare Hospital</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f5f7fa 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            color: #1976d2;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .equipment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .equipment-table th,
+        .equipment-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .equipment-table th {
+            background: #f8f9ff;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .access-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .access-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .access-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* Appointment Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(25, 118, 210, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #1976d2;
+        }
+
+        .confirmation {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #4caf50, #81c784);
+            color: white;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .confirmation i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .equipment-table {
+                font-size: 14px;
+            }
+
+            .equipment-table th,
+            .equipment-table td {
+                padding: 10px 8px;
+            }
+
+            .modal-content {
+                margin: 10% auto;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-hospital"></i> MedCare Hospital
+                </div>
+                <nav>
+                    <ul class="nav-links">
+                        <li><a href="#equipment"><i class="fas fa-tools"></i> Equipment</a></li>
+                        <li><a href="#appointments"><i class="fas fa-calendar-check"></i> Appointments</a></li>
+                        <li><a href="#dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- Equipment Tracking System -->
+            <div class="card" id="equipment">
+                <h2><i class="fas fa-tools"></i> Equipment & Machine Tracking</h2>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalEquipment">5</div>
+                        <div>Total Equipment</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalUsage">247</div>
+                        <div>Total Usage</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeSessions">2</div>
+                        <div>Active Sessions</div>
+                    </div>
+                </div>
+
+                <table class="equipment-table">
+                    <thead>
+                        <tr>
+                            <th>Machine Name</th>
+                            <th>ID</th>
+                            <th>Last User</th>
+                            <th>Usage Details</th>
+                            <th>Total Uses</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equipmentTable">
+                        <!-- Equipment data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Doctor Appointment System -->
+            <div class="card" id="appointments">
+                <h2><i class="fas fa-calendar-check"></i> Doctor Appointment Booking</h2>
+                <p style="margin-bottom: 20px; color: #666;">
+                    Book your appointment with our specialist doctors. Available slots shown below.
+                </p>
+                <button class="submit-btn" onclick="openAppointmentModal()">
+                    <i class="fas fa-plus"></i> Book Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="appointmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAppointmentModal()">&times;</span>
+            <h2 style="color: #1976d2; margin-bottom: 20px;">
+                <i class="fas fa-calendar-check"></i> Book Appointment
+            </h2>
+
+            <div id="appointmentForm">
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Full Name *</label>
+                        <input type="text" id="patientName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Phone Number *</label>
+                        <input type="tel" id="phone" pattern="[0-9]{10}" title="10 digit phone number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-building"></i> Department *</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="General Medicine">General Medicine</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-md"></i> Doctor *</label>
+                        <select id="doctor" required>
+                            <option value="">Select Doctor</option>
+                            <option value="Dr. John Smith">Dr. John Smith</option>
+                            <option value="Dr. Sarah Johnson">Dr. Sarah Johnson</option>
+                            <option value="Dr. Michael Chen">Dr. Michael Chen</option>
+                            <option value="Dr. Emily Davis">Dr. Emily Davis</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Preferred Time *</label>
+                        <select id="timeSlot" required>
+                            <option value="">Select Time</option>
+                            <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                            <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                            <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                            <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                            <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-check"></i> Confirm Booking
+                    </button>
+                </form>
+            </div>
+
+            <div id="confirmationMessage" class="confirmation">
+                <i class="fas fa-check-circle"></i>
+                <h3>Appointment Booked Successfully!</h3>
+                <p id="ticketDetails"></p>
+                <button class="submit-btn" onclick="closeAppointmentModal()"
+                    style="margin-top: 20px; background: #ff9800;">
+                    Book Another Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Equipment Data with realistic fake data
+        let equipmentData = [
+            {
+                id: 'MRI-001',
+                name: 'MRI Scanner',
+                lastUser: 'Dr. Smith',
+                details: 'Cranial Scan - Room 414',
+                totalUses: 42,
+                inUse: false
+            },
+            {
+                id: 'XRAY-007',
+                name: 'Portable X-Ray',
+                lastUser: 'Nurse Joy',
+                details: 'Emergency Ward',
+                totalUses: 89,
+                inUse: false
+            },
+            {
+                id: 'VENT-023',
+                name: 'Ventilator',
+                lastUser: 'Dr. Patel',
+                details: 'ICU Room 205 - Patient: John Doe',
+                totalUses: 156,
+                inUse: true
+            },
+            {
+                id: 'CT-015',
+                name: 'CT Scanner',
+                lastUser: 'Radiologist Kim',
+                details: 'Chest Scan - Room 312',
+                totalUses: 34,
+                inUse: false
+            },
+            {
+                id: 'ULTRA-009',
+                name: 'Ultrasound Machine',
+                lastUser: 'Nurse Emily',
+                details: 'OBGYN - Prenatal Check',
+                totalUses: 76,
+                inUse: false
+            }
+        ];
+
+        let totalUsageCount = 397;
+
+        // Initialize the page
+        function init() {
+            renderEquipmentTable();
+            updateStats();
+        }
+
+        // Render Equipment Table
+        function renderEquipmentTable() {
+            const tbody = document.getElementById('equipmentTable');
+            tbody.innerHTML = '';
+
+            equipmentData.forEach((equipment, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><i class="fas fa-${getEquipmentIcon(equipment.name)}" style="color: #1976d2;"></i> ${equipment.name}</td>
+                    <td>${equipment.id}</td>
+                    <td>${equipment.lastUser}</td>
+                    <td>${equipment.details}</td>
+                    <td><strong style="color: #4caf50;">${equipment.totalUses}</strong></td>
+                    <td>
+                        <button class="access-btn" ${equipment.inUse ? 'disabled' : ''} 
+                                onclick="accessMachine(${index})">
+                            ${equipment.inUse ? '<i class="fas fa-lock"></i> In Use' : '<i class="fas fa-play"></i> Access'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Get icon for equipment
+        function getEquipmentIcon(name) {
+            if (name.includes('MRI')) return 'magnet';
+            if (name.includes('X-Ray')) return 'x-ray';
+            if (name.includes('Ventilator')) return 'wind';
+            if (name.includes('CT')) return 'ct-scanner';
+            return 'heartbeat';
+        }
+
+        // Access Machine Logic
+        function accessMachine(index) {
+            const equipment = equipmentData[index];
+
+            if (!equipment.inUse) {
+                // Simulate checkout
+                equipment.lastUser = getRandomStaff();
+                equipment.details = `${getRandomProcedure()} - ${getRandomRoom()}`;
+                equipment.totalUses++;
+                equipment.inUse = true;
+
+                totalUsageCount++;
+
+                // Simulate releasing after 5 seconds
+                setTimeout(() => {
+                    equipment.inUse = false;
+                    renderEquipmentTable();
+                    updateStats();
+                }, 5000);
+
+                renderEquipmentTable();
+                updateStats();
+
+                // Show notification
+                showNotification(`${equipment.name} accessed by ${equipment.lastUser}`);
+            }
+        }
+
+        // Get random staff member
+        function getRandomStaff() {
+            const staff = [
+                'Dr. Smith', 'Nurse Joy', 'Dr. Patel', 'Radiologist Kim',
+                'Nurse Emily', 'Dr. Johnson', 'Technician Lee', 'Dr. Garcia'
+            ];
+            return staff[Math.floor(Math.random() * staff.length)];
+        }
+
+        // Get random procedure
+        function getRandomProcedure() {
+            const procedures = [
+                'Cranial Scan', 'Chest X-Ray', 'Abdominal Ultrasound',
+                'Cardiac Monitoring', 'Emergency Imaging', 'Prenatal Check'
+            ];
+            return procedures[Math.floor(Math.random() * procedures.length)];
+        }
+
+        // Get random room
+        function getRandomRoom() {
+            return `Room ${Math.floor(Math.random() * 500) + 100}`;
+        }
+
+        // Update Stats
+        function updateStats() {
+            document.getElementById('totalEquipment').textContent = equipmentData.length;
+            document.getElementById('totalUsage').textContent = totalUsageCount;
+            const active = equipmentData.filter(e => e.inUse).length;
+            document.getElementById('activeSessions').textContent = active;
+        }
+
+        // Appointment Modal Functions
+        function openAppointmentModal() {
+            document.getElementById('appointmentModal').style.display = 'block';
+            document.getElementById('appointmentForm').style.display = 'block';
+            document.getElementById('confirmationMessage').style.display = 'none';
+        }
+
+        function closeAppointmentModal() {
+            document.getElementById('appointmentModal').style.display = 'none';
+            document.getElementById('bookingForm').reset();
+        }
+
+        // Form Submission
+        document.getElementById('bookingForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Form validation
+            const phone = document.getElementById('phone').value;
+            if (!/^\d{10}$/.test(phone)) {
+                alert('Please enter a valid 10-digit phone number');
+                return;
+            }
+
+            // Show confirmation
+            const formData = new FormData(this);
+            const details = `
+                <strong>Ticket #${Math.floor(Math.random() * 10000)}</strong><br>
+                Patient: ${document.getElementById('patientName').value}<br>
+                Department: ${document.getElementById('department').value}<br>
+                Doctor: ${document.getElementById('doctor').value}<br>
+                Time: ${document.getElementById('timeSlot').value}<br>
+                Phone: ${phone}
+            `;
+
+            document.getElementById('ticketDetails').innerHTML = details;
+            document.getElementById('appointmentForm').style.display = 'none';
+            document.getElementById('confirmationMessage').style.display = 'block';
+
+            showNotification('Appointment booked successfully!');
+        });
+
+        // Notification System
+        function showNotification(message) {
+            // Create toast notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4caf50;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+                z-index: 2000;
+                transform: translateX(400px);
+                transition: transform 0.3s;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('appointmentModal');
+            if (event.target == modal) {
+                closeAppointmentModal();
+            }
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize app when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+
+</html>

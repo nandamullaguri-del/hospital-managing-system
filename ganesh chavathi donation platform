@@ -1,0 +1,40 @@
+#ganeshchavathi doner details
+print("enter doner details")
+name = input ("enter your name:")
+age = input ("enter your age:")
+mail = input ("enter mail:")
+number = input ("enter your number:")
+address = input ("enter address:")
+amount =input ("donation amount:") 
+
+print("details")
+
+print ("name",name)
+print("age",age)
+print("mail",mail)
+print("number",number)
+print("address",address)
+print("amount",amount)
+print("thanks for donation")
+
+
+#thanks for infomation
+
+'''
+enter doner details
+enter your name:nanda
+enter your age:59
+enter mail:nanda@gmail.com
+enter your number:9346
+enter address:btm layout
+donation amount:129
+
+
+name nanda
+age 59
+mail nanda@gmail.com
+number 9346
+address btm layout
+amount 129
+thanks for donation
+'''
